@@ -35,48 +35,90 @@ function moveButton(e = null) {
     const btnRect = noBtn.getBoundingClientRect();
     const width = btnRect.width;
     const height = btnRect.height;
-
-    // Lock position to fixed on first interaction to prevent layout snapping
-    if (noBtn.style.position !== 'fixed') {
-        noBtn.style.position = 'fixed';
-        noBtn.style.left = `${btnRect.left}px`;
-        noBtn.style.top = `${btnRect.top}px`;
-    }
-
     const padding = 20;
 
-    // Movement Range (Local "Jiggle/Escape")
-    const range = 250; // Jump radius
+    // Lock position to fixed on first interaction
+    if (noBtn.style.position !== 'fixed') {
+        noBtn.style.position = 'fixed';
+    }
 
-    // Calculate random offset
-    let moveX = (Math.random() - 0.5) * range * 2;
-    let moveY = (Math.random() - 0.5) * range * 2;
+    // Get Mouse/Touch Position
+    let mx = window.innerWidth / 2;
+    let my = window.innerHeight / 2;
 
-    // Ensure it moves at least a little bit
-    if (Math.abs(moveX) < 50) moveX += 50 * Math.sign(moveX || 1);
-    if (Math.abs(moveY) < 50) moveY += 50 * Math.sign(moveY || 1);
+    if (e) {
+        if (e.type.includes('touch')) {
+            mx = e.touches[0].clientX;
+            my = e.touches[0].clientY;
+        } else {
+            mx = e.clientX;
+            my = e.clientY;
+        }
+    }
 
-    // Calculate new candidates
-    let newX = btnRect.left + moveX;
-    let newY = btnRect.top + moveY;
+    // Determine User's Quadrant
+    const isLeft = mx < window.innerWidth / 2;
+    const isTop = my < window.innerHeight / 2;
 
-    // Boundary Checks (Bounce back if hitting screen edge)
-    if (newX < padding) newX = padding + Math.abs(moveX);
-    if (newX + width > window.innerWidth - padding) newX = window.innerWidth - width - padding - Math.abs(moveX);
+    // Logic: Jump to the OPPOSITE side
+    // If mouse is Left, go Right. If mouse is Top, go Bottom.
 
-    if (newY < padding) newY = padding + Math.abs(moveY);
-    if (newY + height > window.innerHeight - padding) newY = window.innerHeight - height - padding - Math.abs(moveY);
+    let targetX, targetY;
 
-    noBtn.style.position = 'fixed';
-    noBtn.style.left = `${newX}px`;
-    noBtn.style.top = `${newY}px`;
+    // Horizontal Decision
+    if (isLeft) {
+        // Jump to Right half
+        const minX = window.innerWidth / 2;
+        const maxX = window.innerWidth - width - padding;
+        targetX = minX + Math.random() * (maxX - minX);
+    } else {
+        // Jump to Left half
+        const minX = padding;
+        const maxX = (window.innerWidth / 2) - width;
+        targetX = minX + Math.random() * (maxX - minX);
+    }
 
-    // Add a funny shake or scale effect
-    noBtn.style.transition = 'all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)'; // Snappy bounce
-    noBtn.style.transform = `scale(${0.9 + Math.random() * 0.2}) rotate(${Math.random() * 20 - 10}deg)`;
+    // Vertical Decision
+    if (isTop) {
+        // Jump to Bottom half
+        const minY = window.innerHeight / 2;
+        const maxY = window.innerHeight - height - padding;
+        targetY = minY + Math.random() * (maxY - minY);
+    } else {
+        // Jump to Top half
+        const minY = padding;
+        const maxY = (window.innerHeight / 2) - height;
+        targetY = minY + Math.random() * (maxY - minY);
+    }
 
-    // Randomize button text occasionally
-    const texts = ['Missed me! 😝', 'Too slow!', 'Oops! 🏃', 'Try again!', 'Nope! 💨', 'Catch me!', 'No 🥺'];
+    // 😈 "Corner Trap" Mode: 50% chance to snap hard to a corner
+    if (Math.random() > 0.5) {
+        if (isLeft) targetX = window.innerWidth - width - padding; // Hard Right
+        else targetX = padding; // Hard Left
+
+        if (isTop) targetY = window.innerHeight - height - padding; // Hard Bottom
+        else targetY = padding; // Hard Top
+    }
+
+    // Apply strict clamping just in case
+    targetX = Math.max(padding, Math.min(targetX, window.innerWidth - width - padding));
+    targetY = Math.max(padding, Math.min(targetY, window.innerHeight - height - padding));
+
+    // Move It!
+    noBtn.style.left = `${targetX}px`;
+    noBtn.style.top = `${targetY}px`;
+    noBtn.style.zIndex = '1000'; // Always on top
+
+    // Animation
+    noBtn.style.transition = 'all 0.3s cubic-bezier(0.25, 1, 0.5, 1)'; // Fast escape, smooth landing
+    noBtn.style.transform = `rotate(${Math.random() * 30 - 15}deg) scale(${0.9 + Math.random() * 0.2})`;
+
+    // Taunt the user
+    const texts = [
+        'Too slow! 😈', 'Nice try! 😂', 'Can\'t catch me! 🏃‍♂️', 'I\'m over here! 👋',
+        'Missed! 💨', 'Not happening! 🙅‍♂️', '404 Button Not Found', 'Try Left? No Right! 🤪',
+        'Nope! 🛑', 'Almost! (Not really)', 'Too fast for u! ⚡', 'Skill issue? 🤔'
+    ];
     noBtn.innerText = texts[Math.floor(Math.random() * texts.length)];
 }
 
