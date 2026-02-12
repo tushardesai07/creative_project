@@ -1,0 +1,56 @@
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .card {
+        padding: 30px 20px;
+        width: 85%;
+    }
+
+    h1 {
+        font-size: 2.8rem;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+    }
+
+    .header-icon {
+        font-size: 2.5rem;
+    }
+
+    p.subtitle {
+        font-size: 0.95rem;
+        padding: 0 10px;
+    }
+
+    .btn-group {
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 14px 0;
+    }
+
+    /* Ensure the No button calculates position correctly when fixed */
+    .btn-no {
+        /* Prevent layout shift when it jumps out */
+        min-width: 120px;
+    }
+
+    /* Adjust blob animation for performance */
+    .blob {
+        filter: blur(50px);
+        /* Less expensive blur */
+        opacity: 0.5;
+    }
+}
